@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>آزمون جامع HTML</title>
+<style>
+  :root {
+    --bg: #eef2ff; --card: #fff; --text: #0f172a; --muted: #64748b; --line: #e2e8f0;
+    --main: #4f46e5; --main2: #7c3aed; --ok: #15803d; --okbg: #dcfce7; --bad: #dc2626; --badbg: #fee2e2;
+    --warn: #b45309; --warnbg: #fef3c7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    min-height: 100vh;
+    font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif;
+    line-height: 1.9;
+    color: var(--text);
+    background: linear-gradient(160deg, #eef2ff, #f5f3ff 50%, #ecfeff) fixed;
+  }
+  body.locked { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input { -webkit-user-select: text; user-select: text; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 18px 14px 60px; }
+  .card { background: var(--card); border-radius: 22px; box-shadow: 0 10px 40px rgba(79, 70, 229, .12); padding: 26px; }
+  code { font-family: "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace; direction: ltr; unicode-bidi: isolate;
+         background: #eef2ff; color: #4338ca; padding: 0 6px; border-radius: 6px; font-size: .88em; }
+  button { font: inherit; cursor: pointer; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 22px; border: 0; border-radius: 14px; font-weight: 700;
+    background: linear-gradient(135deg, var(--main), var(--main2)); color: #fff;
+    transition: transform .2s, box-shadow .2s, opacity .2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(79, 70, 229, .35); }
+  .btn.ghost { background: #fff; color: var(--main); border: 2px solid #c7d2fe; }
+  .btn.ghost:hover { box-shadow: none; background: #eef2ff; }
+  .btn.danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+  .chip { display: inline-block; padding: 2px 12px; border-radius: 999px; background: #eef2ff; color: var(--main); font-size: .82rem; font-weight: 700; }
+  .chip.cat { background: #ecfeff; color: #0e7490; } .chip.pts { background: var(--warnbg); color: var(--warn); }
+  .muted { color: var(--muted); }
+
+  /* ---------- شروع ---------- */
+  .hero { text-align: center; padding: 40px 26px; }
+  .logo { width: 84px; height: 84px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 24px;
+          background: linear-gradient(135deg, #f97316, #e44d26); color: #fff; font: 800 2.2rem "DejaVu Sans Mono", monospace; direction: ltr; }
+  .hero h1 { font-size: 2rem; }
+  .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px 0; }
+  .facts div { padding: 8px 16px; border-radius: 14px; background: #f8fafc; border: 1px solid var(--line); font-weight: 700; }
+  .facts small { display: block; color: var(--muted); font-weight: 400; font-size: .75rem; }
+  .rules { text-align: right; max-width: 640px; margin: 16px auto; padding: 16px 22px; border-radius: 16px; background: var(--warnbg); color: #78350f; font-size: .92rem; }
+  .rules li { margin-right: 18px; }
+  .field { max-width: 380px; margin: 18px auto 0; text-align: right; }
+  .field input { width: 100%; padding: 12px 16px; margin-top: 6px; border: 2px solid var(--line); border-radius: 14px; font: inherit; }
+  .field input:focus { outline: none; border-color: var(--main); }
+  .err { color: var(--bad); font-size: .85rem; min-height: 1.6em; }
+
+  /* ---------- آزمون ---------- */
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; }
+  .timer { font: 800 1.5rem "DejaVu Sans Mono", Consolas, monospace; color: var(--main); direction: ltr; min-width: 90px; text-align: center; }
+  .timer.low { color: var(--bad); animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  .progress { height: 8px; margin: 12px 0; border-radius: 999px; background: #e0e7ff; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--main), #06b6d4); transition: width .3s; }
+  .layout { display: grid; grid-template-columns: 1fr 250px; gap: 16px; align-items: start; }
+  .qmeta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .qtext { font-size: 1.2rem; line-height: 2; margin-bottom: 12px; }
+  pre.code {
+    direction: ltr; text-align: left; margin: 0 0 14px; padding: 14px 18px; border-radius: 14px;
+    background: #0f172a; color: #e2e8f0; font: .88rem/1.7 "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace; overflow-x: auto;
+  }
+  .opts { display: grid; gap: 10px; }
+  .opt {
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; text-align: right;
+    border: 2px solid var(--line); border-radius: 14px; background: #fff; color: inherit;
+    transition: border-color .15s, background .15s, transform .15s;
+  }
+  .opt:hover { border-color: #a5b4fc; background: #f8faff; transform: translateX(-3px); }
+  .opt .ltr { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #eef2ff; color: var(--main); font-weight: 800; font-size: .85rem; }
+  .opt.sel { border-color: var(--main); background: #eef2ff; }
+  .opt.sel .ltr { background: var(--main); color: #fff; }
+  .opt .otxt { flex: 1; }
+  .opt.mono .otxt { direction: ltr; text-align: left; font: .9rem "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace; unicode-bidi: isolate; }
+  .nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 20px; }
+  .map { position: sticky; top: 14px; }
+  .map h3 { font-size: 1rem; margin-bottom: 10px; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .grid button { aspect-ratio: 1; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 700; font-size: .85rem; color: var(--muted); position: relative; }
+  .grid button.done { background: #e0e7ff; border-color: #a5b4fc; color: var(--main); }
+  .grid button.flag::after { content: ""; position: absolute; top: 3px; left: 3px; width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; }
+  .grid button.cur { border-color: var(--main); box-shadow: 0 0 0 3px #c7d2fe; color: var(--main); }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; font-size: .75rem; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-left: 4px; vertical-align: -1px; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } .map { position: static; order: 2; } .qtext { font-size: 1.05rem; } .card { padding: 18px; } }
+
+  @media (max-width: 820px) { .nav .btn { flex: 1 1 40%; padding: 10px 12px; } .nav .btn[data-act=flag] { order: 3; flex-basis: 100%; } }
+
+  /* ---------- پنجره‌ها ---------- */
+  .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(15, 23, 42, .55); }
+  .modal .box { width: 100%; max-width: 440px; padding: 26px; border-radius: 22px; background: #fff; text-align: center; }
+  .modal h3 { margin-bottom: 8px; } .modal .row { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+  #shield { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 24px; text-align: center;
+            background: #0f172a; color: #fff; }
+  #shield[hidden] { display: none; }
+  #shield h2 { color: #fca5a5; margin-bottom: 8px; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(120px); z-index: 60; padding: 10px 20px; border-radius: 14px;
+           background: #0f172a; color: #fff; font-size: .9rem; transition: transform .3s; max-width: 92vw; text-align: center; }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ---------- نتیجه ---------- */
+  .res-top { display: grid; grid-template-columns: 190px 1fr; gap: 24px; align-items: center; }
+  .ring { --p: 0; --c: #4f46e5; width: 170px; height: 170px; border-radius: 50%; margin: 0 auto; display: grid; place-items: center;
+          background: conic-gradient(var(--c) calc(var(--p) * 1%), #e2e8f0 0); }
+  .ring div { width: 136px; height: 136px; border-radius: 50%; background: #fff; display: grid; place-items: center; text-align: center; line-height: 1.3; }
+  .ring b { font-size: 2.1rem; color: var(--c); } .ring small { color: var(--muted); }
+  .verdict { font-size: 1.5rem; font-weight: 800; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .stats div { padding: 10px; border: 1px solid var(--line); border-radius: 14px; text-align: center; }
+  .stats b { display: block; font-size: 1.35rem; } .stats span { color: var(--muted); font-size: .78rem; }
+  .stats .g b { color: var(--ok); } .stats .r b { color: var(--bad); } .stats .y b { color: var(--warn); }
+  h2.sec { font-size: 1.2rem; margin: 26px 0 10px; border-right: 5px solid var(--main); padding-right: 10px; }
+  .wchips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .wchips a { text-decoration: none; padding: 4px 12px; border-radius: 12px; font-size: .85rem; font-weight: 700; border: 1px solid; }
+  .wchips .w { background: var(--badbg); color: var(--bad); border-color: #fecaca; } .wchips .s { background: #f1f5f9; color: var(--muted); border-color: var(--line); }
+  .cats { display: grid; gap: 8px; }
+  .cats div { display: grid; grid-template-columns: 150px 1fr 56px; gap: 10px; align-items: center; font-size: .88rem; }
+  .cats .b { height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; } .cats .b i { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #16a34a); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tabs button { padding: 6px 16px; border-radius: 999px; border: 2px solid #c7d2fe; background: #fff; color: var(--main); font-weight: 700; }
+  .tabs button.on { background: var(--main); border-color: var(--main); color: #fff; }
+  .rev { margin-bottom: 14px; padding: 18px; border: 2px solid var(--line); border-radius: 18px; background: #fff; break-inside: avoid; }
+  .rev.bad { border-color: #fecaca; } .rev.ok { border-color: #bbf7d0; } .rev.skip { border-color: #e2e8f0; }
+  .rev h4 { font-size: 1.02rem; line-height: 2; margin: 6px 0 8px; font-weight: 700; }
+  .ro { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin-top: 6px; border: 2px solid var(--line); border-radius: 12px; font-size: .93rem; }
+  .ro .ltr { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #f1f5f9; font-size: .75rem; font-weight: 800; color: var(--muted); }
+  .ro .otxt { flex: 1; } .ro.mono .otxt { direction: ltr; text-align: left; font: .85rem "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace; unicode-bidi: isolate; }
+  .ro.right { border-color: #86efac; background: var(--okbg); } .ro.right .ltr { background: #16a34a; color: #fff; }
+  .ro.wrong { border-color: #fca5a5; background: var(--badbg); } .ro.wrong .ltr { background: #dc2626; color: #fff; }
+  .ro em { font-style: normal; font-size: .75rem; font-weight: 800; padding: 1px 10px; border-radius: 999px; background: #fff; }
+  .ro.right em { color: var(--ok); } .ro.wrong em { color: var(--bad); }
+  .why { margin-top: 10px; padding: 10px 14px; border-radius: 12px; background: #f8fafc; border-right: 4px solid var(--main); font-size: .9rem; }
+  .flagbox { margin: 14px 0; padding: 12px 16px; border-radius: 14px; background: var(--badbg); color: #7f1d1d; font-size: .92rem; }
+  @media (max-width: 720px) { .res-top { grid-template-columns: 1fr; } .cats div { grid-template-columns: 110px 1fr 48px; } }
+  @media print {
+    body { background: #fff; } .noprint, #toast, .tabs { display: none !important; } .card { box-shadow: none; padding: 0; }
+    body.exam-on .wrap { display: none; }
+  }
+</style>
+</head>
+
+<body class="locked">
+  <div id="app"></div>
+  <div id="shield" hidden>
+    <div><h2>ابزار توسعه‌دهنده شناسایی شد</h2>
+      <p>برای ادامه، پنجره‌ی Inspect / DevTools را ببندید.<br>این مورد در کارنامه ثبت می‌شود.</p></div>
+  </div>
+  <div id="toast"></div>
+
+<script>
+(() => {
+"use strict";
+
+/* ====== تنظیمات آزمون ====== */
+const EXAM_MIN = 60;          // مدت آزمون (دقیقه)
+const MAX_SCORE = 20;         // نمره‌ی کل
+const PASS_SCORE = 10;        // حد نصاب قبولی
+const MAX_STRIKES = 3;        // تعداد دفعات مجاز باز کردن DevTools
+const SALT = "h7m1-exam-3x9q";
+const CATS = ["مبانی HTML", "ساختار سند", "بخش‌بندی صفحه", "متن و قالب‌بندی", "لینک‌ها", "تصویر و چندرسانه‌ای", "لیست‌ها", "جدول", "فرم‌ها", "تعاملی و منسوخ", "خواندن کد"];
+const DATA = [
+{
+"id": "q01",
+"c": 0,
+"q": "HTML مخفف کدام عبارت است؟",
+"k": "",
+"m": 0,
+"o": [
+"HyperText Markup Language",
+"HyperText Machine Learning",
+"Hyper Transfer Markup Language",
+"High Tech Modern Language"
+],
+"h": "24tkylc3gbt",
+"e": "OWR8JBe2vfXcoee2oRO6kqnD6JmwkLS3Dbz+udn1lKG/qPbSseTtwumdvd+53Pa/WOHWqZjp2e7o6Ye8/qPW9ahY4PCosunfF7WC9cKgz7WH69/hwFHpuUju6OmUvP65yva/WOHEqLHpxe7qEfXUoMZN9Lagjanf6IRI7ujqoYf47beE6v7h3l8="
+},
+{
+"id": "q02",
+"c": 0,
+"q": "اولین خط هر فایل HTML5 باید کدام باشد؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003chead>",
+"\u003chtml lang=\"fa\">",
+"\u003cmeta charset=\"UTF-8\">",
+"\u003c!DOCTYPE html>"
+],
+"h": "9yumse6v5x",
+"e": "EQwTLHguZXQ1PUEFWV4UBxFR6bWxsra99dGh5k31lKGxqPXrvrGxTemDvc9BtYrry+HbUem6SO7o6Zy88Lnc95ygiFGpgerPF7We9dRYucD1lKG9qdsQ6s/v3umHvd+46/WcoJ6pwOidSH85fGFQWLjv9YKgnqnAEOvt7OHTremgzrSq69cX"
+},
+{
+"id": "q03",
+"c": 0,
+"q": "در سه‌گانه‌ی HTML، CSS و JavaScript، وظیفه‌ی اصلی HTML چیست؟",
+"k": "",
+"m": 0,
+"o": [
+"تعیین رنگ و ظاهر عنصرها",
+"برنامه‌نویسی رفتار و تعامل صفحه",
+"ذخیره‌ی اطلاعات در پایگاه داده",
+"تعیین ساختار و معنای محتوای صفحه"
+],
+"h": "1rbda3zkmt2",
+"e": "OWR+JBe1lvXWosi0qevSGaj5EOrt79Toq73fuuEN6v3h3Kma6uDvyhH11KDGTfS2o7WT8bzr2+/K6Z+917n2DevA4daot+vZF7eY9cKg0E1uYCsZqPkQ69nu7OmHvd+53A3p0eHWqYETIlYbUH4GCggdWROgnqnC6JlG"
+},
+{
+"id": "q04",
+"c": 0,
+"q": "کدام تگ «تکی (Void)» است و تگ بسته ندارد؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003cbr>",
+"\u003cp>",
+"\u003cspan>",
+"\u003cdiv>"
+],
+"h": "1zwi4zycanj",
+"e": "EVJGCBe0tPXIoMu0pevfGaj36JuwkLWA9cpYuOUN69Lj3lHonLCEtZv04li46/S2o7WT8bzsxu7l6Yq8/7nC9ahYWQER6LhIVwlYWwVYuOUNUwtJEB9QFLCdt54NvdC53vWZob5RqZ/sz+/c6Ku9108="
+},
+{
+"id": "q05",
+"c": 0,
+"q": "کدام کد تودرتویی تگ‌ها را درست رعایت کرده است؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003cp>\u003cb>سلام\u003c/b>\u003c/p>",
+"\u003cb>\u003cp>سلام\u003c/b>\u003c/p>",
+"\u003cp>\u003cb>سلام\u003c/b>",
+"\u003cp>\u003cb>سلام\u003c/p>\u003c/b>"
+],
+"h": "1zzrwcklob7",
+"e": "qZrvx9XtvfTioMZN9Zugnqr96JpI78XoqkWgy7Wc69Li/amYFbGytYj3zKHptZ4ToJGp1uiHirfh6Zm917jrDevQ4cKpmuzvF7WF9O2h57WCCVjh1qi47OwXDQ0CB0YBTfS7WOHZqYntxxcNDQIVRgFD"
+},
+{
+"id": "q06",
+"c": 0,
+"q": "برای یک صفحه‌ی فارسی، کدام تگ `html` مناسب‌تر است؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003chtml language=\"persian\">",
+"\u003chtml lang=\"fa\" dir=\"rtl\">",
+"\u003chtml lang=\"en\" dir=\"ltr\">",
+"\u003chtml dir=\"fa\">"
+],
+"h": "ow9zlsmr5x",
+"e": "EVxXBlBQE0sEWgFN9YGgkanW6bBI7uURTQERE1APQQxVUxEQ7sTu6umHRaDQtYrry+Hbk7C6sJ+0ts/l9Lvr9I1Y4cSose7F7uoR9dSgxk31maCAqv3rurGxTeiovvSD7aHp0eD3qZ8Y"
+},
+{
+"id": "q07",
+"c": 0,
+"q": "توضیح (Comment) در HTML چگونه نوشته می‌شود؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003c!-- note -->",
+"// note",
+"/* note */",
+"# note"
+],
+"h": "1dl1g12fkv3",
+"e": "q5nvz+7o6Ku90kEleX40GanZ6JBIV1EQAEgYQbWZ68ng+amJF7G/TemFvd9BDQAeRllRqZru7e/K6KhFoeS2odH4tanF6b+wmLWqDb3QuO/2v6G+k/G87OQXt57116PttKvq/9vx/emwsJBN6Ki90rnU9Lehu1GpmO7vF7WD9c2gxrSr0fi1qPbokLO7TemCvvS7wvWCob+p3h4="
+},
+{
+"id": "q08",
+"c": 1,
+"q": "تگ `title` چه کاری انجام می‌دهد؟",
+"k": "",
+"m": 0,
+"o": [
+"عنوان صفحه را در تب مرورگر و نتایج جست‌وجو نشان می‌دهد",
+"بزرگ‌ترین تیتر داخل بدنه‌ی صفحه را می‌سازد",
+"عنوان یک جدول را مشخص می‌کند",
+"نام فایل HTML را روی دیسک تغییر می‌دهد"
+],
+"h": "26urgz51mqm",
+"e": "EURRHFsIUQ2917nK9Z2hvVERWF0JUw0R9OCj7Y+tv6Cbqv3ol0ju5RH04qHktYrq/hmr9+u0sIW2vQ2937ne9ZlY49iotxiwmLWADb3SucUN6v3hwKi44NntwumcRaHpTfS1oJOp1uu0sJtN64K88LvC9LdY4PSqvNrou7WZ9umh57ah69cX"
+},
+{
+"id": "q09",
+"c": 1,
+"q": "هر چیزی که کاربر در صفحه می‌بیند داخل کدام تگ قرار می‌گیرد؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003cmeta>",
+"\u003cbody>",
+"\u003chead>",
+"\u003ctitle>"
+],
+"h": "1edjr97vh29",
+"e": "EVJWDE4NEfTgoMy1h+rw4daqvBmxtbWW9c2h5Y+tv6G/qPTonrO7tYUNvcm5yg3q/uPeqLcZsbK2vc/l9LnC9ZSgiKne6KJIVwVUTAEYQbSs6vrhxlHonrCAtLX1wqDYtYrr0hmo9+iesbK1gPXDo+1N9YahuKnc6b5I79zpiks="
+},
+{
+"id": "q10",
+"c": 1,
+"q": "کدام کد یک فایل CSS خارجی را به صفحه وصل می‌کند؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003cstyle src=\"style.css\">\u003c/style>",
+"\u003cscript href=\"style.css\">\u003c/script>",
+"\u003ccss href=\"style.css\">",
+"\u003clink rel=\"stylesheet\" href=\"style.css\">"
+],
+"h": "l4m6xipy5x",
+"e": "qLDoz+zh6KlFOzI+DevW4dapgOjE7OER9c2gxk31maKWURFdWQZcDRH07VgBH0hfRRsCBUhcDUQFVEgRWgFN9LugjKj1Eent7OHTremg1bSl69cX"
+},
+{
+"id": "q11",
+"c": 1,
+"q": "کدام کد یک فایل جاوااسکریپت را به صفحه وصل می‌کند؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003clink src=\"app.js\">",
+"\u003cjavascript href=\"app.js\">",
+"\u003cjs src=\"app.js\">\u003c/js>",
+"\u003cscript src=\"app.js\">\u003c/script>"
+],
+"h": "h8yhx3maly",
+"e": "qZ3pz+7l6Yq937ne95qgiKr96I+wnU3phb3fQbWH6dcZEQJSQwFHGVENvPBBtYrr0uHAqr3pwOzh6KW90kENXkEbWVGpmejvF7WE9OSgzLSqE6GxqcTotUju6Oqhh/jttZnq8OHeXw=="
+},
+{
+"id": "q12",
+"c": 1,
+"q": "تگ `meta` زیر برای چیست؟",
+"k": "\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+"m": 0,
+"o": [
+"تعیین عنوان تب مرورگر",
+"اتصال فایل CSS به صفحه",
+"سازگارکردن صفحه با اندازه‌ی نمایشگر موبایل (ریسپانسیو)",
+"تعیین کدگذاری حروف فارسی"
+],
+"h": "28xx1zyzh44",
+"e": "qZvoxxcNR0QADxECX0cYGanZ6ZWwjrWaDbz9uuHPs/Thxai56scXtYT05KDMtKoToIio+eq+SO7o6KW90LnK9r+hvVGpmerPF7WI9dSg1030u6CeqPPpi7O7TemCvcu5x/ecoJ6o9hHr7u7o6Yq+9LnZDevX4dapnuvvF7WF9O2gzkM="
+},
+{
+"id": "q13",
+"c": 2,
+"q": "کدام تگ برای منوی ناوبری اصلی سایت مناسب‌تر است؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003caside>",
+"\u003csection>",
+"\u003cfooter>",
+"\u003cnav>"
+],
+"h": "1yth0wy5ksg",
+"e": "EV9SHldN6YW9ybnK9r9Y4dmoterg7cQR9OGj7bSr6dHb8f3otLCQtr0NvP65yvS7oJGpwOq/SO/K6Zi8/LrhDevf4cKpmx0="
+},
+{
+"id": "q14",
+"c": 2,
+"q": "کدام تگ فقط یک‌بار در هر صفحه می‌آید و محتوای اصلی را نگه می‌دارد؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003cheader>",
+"\u003cdiv>",
+"\u003carticle>",
+"\u003cmain>"
+],
+"h": "1xtui2g53eq",
+"e": "EVxVAVkNEfTgoMy1h+rw4daqvRSwkLWE9OGj7U30u1jg9Ki37MXv2OmcvdC46s+z9ODwqYDsxxe1hPTkoMy0qhOgiKnWEe3u7cLoqkWh5Lah0fi1qd7pk7CGtZ4NvPBBtYXr3+L9qZ4Usba0s/XSWLrh95qauf2pmezP79wR9cqg0E31hqG4qdzos0jvxemKvcy5wgM="
+},
+{
+"id": "q15",
+"c": 2,
+"q": "برای محتوای جانبی مثل سایدبار و نکته‌های کناری کدام تگ مناسب است؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003caside>",
+"\u003cnav>",
+"\u003cheader>",
+"\u003cmain>"
+],
+"h": "1nzmxbofao5",
+"e": "EVBGAVMIUQ290Lnc9ZSjtVGotO3F78fopb3fuuEN69Th1qi37cDs4RH07Vi7xPS2mrn9qZbt2e/H6YW937naz7P04dupgBWwn7WWDbz9ucD1maGxqdbquUjvyumYvPy64Q3r3+HCqZsb"
+},
+{
+"id": "q16",
+"c": 2,
+"q": "اطلاعات کپی‌رایت و لینک‌های تماس پایین صفحه معمولاً داخل کدام تگ می‌آیند؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003cheader>",
+"\u003cfooter>",
+"\u003cmain>",
+"\u003caside>"
+],
+"h": "b57369tkcj",
+"e": "EVdZB0MIQ01Fod+1iurw4cCos+3kF7WE9OSgzLSqE6O1qdYR7eTtxBH1zaDPtZkToJ6pwumcRg=="
+},
+{
+"id": "q17",
+"c": 2,
+"q": "کدام گزینه درباره‌ی تیترها (`h1` تا `h6`) درست است؟",
+"k": "",
+"m": 0,
+"o": [
+"هر صفحه باید دقیقاً شش تیتر داشته باشد",
+"`h6` بزرگ‌ترین و مهم‌ترین تیتر است",
+"`h1` مهم‌ترین و `h6` کم‌اهمیت‌ترین تیتر است و بهتر است در هر صفحه یک `h1` باشد",
+"تیترها فقط برای بزرگ‌کردن اندازه‌ی متن ساخته شده‌اند"
+],
+"h": "4puzw6yl0y",
+"e": "qZvs5O/H6Zy8/7nKDevL4PWpgu7s7urTremh5LWc69/h26mZF7GytYj046DGtqHo9Bmp3umQsIa0t/XKoPpN9ZShv6ne6ZCwhbS2z+X0uuEN68Dh1qi279ns4RH11KDGTfWboJ6q/emYSO/F6YpFOzI+DevS4Pepiezk7ugR98yg0LWCHQ=="
+},
+{
+"id": "q18",
+"c": 3,
+"q": "کدام تگ بدون ساخت پاراگراف جدید، متن را به خط بعد می‌برد؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003cbr>",
+"\u003cpre>",
+"\u003cnobr>",
+"\u003chr>"
+],
+"h": "2fybu815vlm",
+"e": "EVNKCBe1mfTiWLnD9YRY4dmpiODHF7S09uma4eH1gqGxqd7po0hXBUNNRaPtt4QToJepxhHgz+7s6K++9EG1gevX4darmOHu7uvpgrz/QbSo6PTb8f3rkbCDtZ4D"
+},
+{
+"id": "q19",
+"c": 3,
+"q": "کدام گزینه درباره‌ی تگ `strong` درست است؟",
+"k": "",
+"m": 0,
+"o": [
+"فقط داخل تیترها کار می‌کند",
+"اهمیت زیاد متن را از نظر معنایی نشان می‌دهد و معمولاً پررنگ دیده می‌شود",
+"متن را حتماً قرمز می‌کند",
+"متن را کج (Italic) می‌کند"
+],
+"h": "k7j99njjt",
+"e": "EUJNGlgDVk1FoMa0qur94v2pmxmwhrWWDbz9uuHPs/ThwKmC4c/u6+mCveNBtZzq/uPeUeixSO3E6YG+9EG1nOvQ4caqvRmwn7S2Db3auOsN6v7h3qmW4dnvwh8="
+},
+{
+"id": "q20",
+"c": 3,
+"q": "برای نوشتن فرمول H₂O (عدد ۲ پایین‌تر از خط) کدام تگ مناسب است؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003csmall>",
+"\u003csub>",
+"\u003cs>",
+"\u003csup>"
+],
+"h": "4ubcg6um13",
+"e": "EUFFCldN6JO937rh9r+hv5Pxvunu7uXqob3LQbWK68vh21EaeIq1734ERaHpTU1ADUkRUeqYsJC0tfXCoee0pej04cJRGkiqhUQf"
+},
+{
+"id": "q21",
+"c": 3,
+"q": "کدام تگ بخشی از متن را مثل ماژیک هایلایت می‌کند؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003csmall>",
+"\u003cu>",
+"\u003cem>",
+"\u003cmark>"
+],
+"h": "y3rffo7rbi",
+"e": "EV9QGlwNEfTgoMu0qxOgiKnWEunA78oR9deh5Lah6v7g9pOyvbO7TemcvP67wva/WOHZqYPpxO/e6Ye8/0G0qOj02/H96JixsbWeAw=="
+},
+{
+"id": "q22",
+"c": 3,
+"q": "کدام تگ یک مخفف را همراه توضیحش (با اتریبیوت `title`) نشان می‌دهد؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003cabbr>",
+"\u003cvar>",
+"\u003ccite>",
+"\u003cq>"
+],
+"h": "20wbpk7t05x",
+"e": "EVNQCkUNEfTgoM+0rOr5GanA6pVI78XpikWgy7Sl687i/amfErCVtLcNTQwOAkFHEUlYUeu0sbK1lvbpoNVN9LajtZPxvurH7urpgks="
+},
+{
+"id": "q23",
+"c": 3,
+"q": "کدام تگ متنی را که از سند حذف شده با خط‌خوردگی نشان می‌دهد؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003cdel>",
+"\u003cu>",
+"\u003cins>",
+"\u003cmark>"
+],
+"h": "ot79bx5lc2",
+"e": "EVZWBFdN6Ki90rjrDevV4cGos9Hou7WF9cqh5k31gqCeUamc69/V7b31y6HptZzr1+D2Ueu1sIO1lvTjWLjo9r+auf2pnerv78LptkUYCANeU1jg9KmY6u4XtZb106DGtKzq/9vx/eqHsJi0tg29ybnKAw=="
+},
+{
+"id": "q24",
+"c": 3,
+"q": "کدام تگ فاصله‌ها و خط‌های جدید متن را همان‌طور که نوشته‌اید نمایش می‌دهد؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003ccode>",
+"\u003cpre>",
+"\u003cblockquote>",
+"\u003cp>"
+],
+"h": "1oikkipehvw",
+"e": "EUJGDVdN6Ki90rjrDevf4cNR64qzu7WFDbz6ucr0t6CRk/G+7MDu6+mCvvSD7aHrzOHeqLUUsJC1gvXPWLjlDer54daph+3s7urTremh5rWKE6GxUTRcQA1FtLb1wli53PWUWOHcqLPs0Be0tPbpmuHh95qhv6neHA=="
+},
+{
+"id": "q25",
+"c": 3,
+"q": "کدام عنصر درون‌خطی (inline) است و در همان خط می‌ماند؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003cspan>",
+"\u003cul>",
+"\u003cp>",
+"\u003cdiv>"
+],
+"h": "p5eenl07dj",
+"e": "EUFFCVkNEfXKoNC0per+2/H96puwgLa9Db3fud71maCiURFWXB5Xtb0NBQgBTfS7WFkEHVIVsJ+0tfXCoshN9LSgiqnb67OwmE3opUWgxrWfE6CXqcYS7cTvwuqhvddBtZnryeD5qYsVsbK2vc/l9LnZ9Luhv6neHA=="
+},
+{
+"id": "q26",
+"c": 3,
+"q": "برای نمایش خودِ علامت `\u003c` در متن صفحه از چه چیزی استفاده می‌کنیم؟",
+"k": "",
+"m": 1,
+"o": [
+"&nbsp;",
+"&gt;",
+"&amp;",
+"&lt;"
+],
+"h": "11vmnd565ys",
+"e": "ERRaHAwNEfTgoNi1iuvX4PVRUgoIF7WW9dagy7W2ExgfFgUJVkju6OmUvd+5wvS3WFlPERLv4BcNF0wICFoNDer94ciple7H7ukRTUMYTw=="
+},
+{
+"id": "q27",
+"c": 4,
+"q": "کدام کد یک لینک درست به گوگل می‌سازد؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003ca href=\"https://google.com\">Google\u003c/a>",
+"\u003clink href=\"https://google.com\">Google\u003c/link>",
+"\u003ca url=\"https://google.com\">Google\u003c/a>",
+"\u003ca src=\"https://google.com\">Google\u003c/a>"
+],
+"h": "mgx3zg8b5x",
+"e": "qLbs5O7r64RFoMm1ihOgk6veElcJV03opUWgxrWH68ni/ama7OTu5emHRRgJH0hVGBmpwuqQsJm1m/TiWLjo9r+auf2phu7g78If"
+},
+{
+"id": "q28",
+"c": 4,
+"q": "برای اینکه لینک در تب جدید باز شود، چه اتریبیوتی می‌نویسیم؟",
+"k": "",
+"m": 1,
+"o": [
+"target=\"_blank\"",
+"href=\"_blank\"",
+"target=\"_self\"",
+"open=\"new\""
+],
+"h": "1o7n7qug4i3",
+"e": "EUZZGlAIRRBHJwMBTF0TGxFR67yzu7S398xYudz1lFjh3qmDGLCdtZkNvdS5wva/oJZRqZrgz+/fEfTgo+2Prb+ikKj36pdG"
+},
+{
+"id": "q29",
+"c": 4,
+"q": "لینک `\u003ca href=\"#contact\">` چه کاری می‌کند؟",
+"k": "",
+"m": 0,
+"o": [
+"به آدرس contact ایمیل می‌فرستد",
+"کاربر را به عنصری از همین صفحه که `id=\"contact\"` دارد می‌برد",
+"فایل contact را دانلود می‌کند",
+"یک صفحه‌ی جدید به نام contact می‌سازد"
+],
+"h": "ntdpnx7a18",
+"e": "qLbi5O7r64RFGEIESVNY4v2rmxmxs7a99OOiyE31nKCIqPnrv4q34emYvPm5wPS0mrn9qZXi5Be1lvXWoMtN9LtY4dmotRmwjrS39dCg0LahE6KQqPYS4O/u6OmKvP5BBEkToIip1hLhx+/K6Zy910G0qOj02/H96oixv7WeAw=="
+},
+{
+"id": "q30",
+"c": 5,
+"q": "کدام کد یک تصویر را درست در صفحه قرار می‌دهد؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003cimg href=\"cat.jpg\">",
+"\u003cimg>cat.jpg\u003c/img>",
+"\u003cimg src=\"cat.jpg\" alt=\"cat\">",
+"\u003cimage src=\"cat.jpg\">"
+],
+"h": "2fi3gctt33k",
+"e": "EVpdD1dN6Ye/10G1h+nR4v1R65ewhLWbDbzwQbWP69fhwKmAELG2tZb26aHlTfWCoJ5RqZzo2RcNQl8GGEG0qOj02/H96Z+zu7WA9cqg7U30taG+URFbQg1RDR8="
+},
+{
+"id": "q31",
+"c": 5,
+"q": "اتریبیوت `alt` در تگ `img` برای چیست؟",
+"k": "",
+"m": 0,
+"o": [
+"افزودن سایه به تصویر",
+"متن جایگزین برای نابینایان، موتورهای جست‌وجو و زمانی که تصویر بارگذاری نمی‌شود",
+"تعیین آدرس فایل تصویر",
+"تعیین اندازه‌ی تصویر"
+],
+"h": "1c3270owk9z",
+"e": "EVJdHFdN6Ye88Lnb9r+glFGotunC7uvqoUWgy7WY6vDi/amCEbCQtYL1z1i45Q3r0OHAqZTq5Be1nvXWoMu1nOvL2/H96o+wh7a99dSj7U30u1jhwqmV6OAXtLX1wqDTtKgToJ6pwuubRg=="
+},
+{
+"id": "q32",
+"c": 5,
+"q": "کدام اتریبیوت دکمه‌های پخش و توقف را روی تگ `video` نمایش می‌دهد؟",
+"k": "",
+"m": 1,
+"o": [
+"controls",
+"buttons",
+"play",
+"show"
+],
+"h": "4uwenl9zm0",
+"e": "EVBdBkMfXkEWGEG0k+r+4PVR6ZuxsbWb9dSh5U0F6sbh36mH6uQXtZv07aHjtKzr9BmpxOudsJBEEfXUoMZN9LWhvKnW6L6wg03oqL70g+2h69fg9qmcHA=="
+},
+{
+"id": "q33",
+"c": 5,
+"q": "برای نمایش یک صفحه‌ی وب دیگر درون صفحه‌ی خودمان کدام تگ را به کار می‌بریم؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003ciframe>",
+"\u003cwindow>",
+"\u003clink>",
+"\u003cframe>"
+],
+"h": "1sgl4q2tppq",
+"e": "EVpVGlYAVE1FoNS0rOvV4PaTs7+zu03pgr70u8L1gqO1UamC688XtZ71wqDPtKkToIyo8OuesbBN6Ku8/bnK9r+gjVGotujk1e299cqh5rWCE1Dg9KmY6uwXtLf056DVtKoTo7Wp1hPq4Ozh6YK+9LjlBB0="
+},
+{
+"id": "q34",
+"c": 6,
+"q": "کدام تگ یک لیست نقطه‌ای (بدون شماره) می‌سازد؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003cli>",
+"\u003col>",
+"\u003cul>",
+"\u003cdl>"
+],
+"h": "9n09r9wvw1",
+"e": "EUZYCBe0tfbpoNK1hxOhv6jz64OxsI+xob3fuuEN6v3i/ZOzuLCEtZb116DOtbYTGFYdERPs3O7o6Yq9ybjqz7P04d6plOzZF7WW9dagy030u1hZHRhTFLG2tLP10li64feaWOHTqr/swu7oHw=="
+},
+{
+"id": "q35",
+"c": 6,
+"q": "هر آیتم یک لیست داخل کدام تگ نوشته می‌شود؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003clt>",
+"\u003cli>",
+"\u003citem>",
+"\u003cul>"
+],
+"h": "1jwoyvv8gu8",
+"e": "qLTt2Re1k/bpoMu0qBOglqnW65uxs01RQQwYQbSr6vDhxamZ7O8XtLT26Zrh4fWHobGp3hPs4BcNXUQFWLnF9ZSjtaneE+3H78rpg7z8QQ1YXxgZqv3rkkhXAl1NRaDJtYrrzOHeXw=="
+},
+{
+"id": "q36",
+"c": 6,
+"q": "تگ‌های `dl`، `dt` و `dd` با هم برای چه نوع لیستی به کار می‌روند؟",
+"k": "",
+"m": 0,
+"o": [
+"لیست توضیحی (اصطلاح و تعریف)",
+"لیست شماره‌دار",
+"جدول دو ستونی",
+"منوی کشویی"
+],
+"h": "1ypgekhe7ru",
+"e": "EVdaCBe0tfbpoNK1hxOgk6j564Czu7Wc9ulYucr1gKCTS1FTUhxXTemKvc252vS3oJ6p3BPv4BcNVUkFWLnH9Lugj6r965tI78/oq0Wg0LWKE6G/q97qsUju6Oqhh/jttYLr3+HAqZwY"
+},
+{
+"id": "q37",
+"c": 7,
+"q": "کدام تگ سلول سرتیتر جدول را می‌سازد (معمولاً پررنگ و وسط‌چین)؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003cthead>",
+"\u003ctd>",
+"\u003cth>",
+"\u003ctr>"
+],
+"h": "1q98el8n3yu",
+"e": "EUdfCBe1gvThoem0qROgiqnA652zu7Wb9dRYucr1gKCTqeoTVxxTDRH11qHltKXq/Bmp3uuQsJi0tg288EENWUEYGar96Z5I797pmr3JTw=="
+},
+{
+"id": "q38",
+"c": 7,
+"q": "برای ادغام دو ستون در یک سلول جدول از کدام اتریبیوت استفاده می‌شود؟",
+"k": "",
+"m": 1,
+"o": [
+"span=\"2\"",
+"colspan=\"2\"",
+"merge=\"2\"",
+"rowspan=\"2\""
+],
+"h": "vluqhq46mp",
+"e": "EVBXBEQdUEMFWLvr9LWgllGpgODC7uXoq0Wh6U1NQRdOAgFSVggXt7f046DOTfWAoI6pwBPg2e/KEfXCoM61l+vf4PRR6r2zu4+xob/RuOv1nFY="
+},
+{
+"id": "q39",
+"c": 7,
+"q": "عنوان یک جدول با کدام تگ مشخص می‌شود؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003ctitle>",
+"\u003clegend>",
+"\u003cthead>",
+"\u003ccaption>"
+],
+"h": "22gjelkl348",
+"e": "EVBYGEMEXkMFWLnU9LWhsanW6r9I78HpgrzwuOkN69/hwqmZGbG/TemKvPC46fa/ob9RqLLh2e/f6Ku910ENWVIaVRQRE+Dq79zpir3JQbSo6PTb8f3plrO7tYD1ylY="
+},
+{
+"id": "q40",
+"c": 7,
+"q": "کدام کد یک سطر با دو سلول داده را درست می‌سازد؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003ctr>\u003ctr>A\u003c/tr>\u003ctr>B\u003c/tr>\u003c/tr>",
+"\u003crow>\u003ccell>A\u003c/cell>\u003ccell>B\u003c/cell>\u003c/row>",
+"\u003ctr>\u003ctd>A\u003c/td>\u003ctd>B\u003c/td>\u003c/tr>",
+"\u003ctd>\u003ctr>A\u003c/tr>\u003ctr>B\u003c/tr>\u003c/td>"
+],
+"h": "yqp0zk71fs",
+"e": "qLPo2Re1gvXSoNBNTUcKWVGpk+jb78cR9O1Yud70t6GxqPXWsOTu6umKvvRBDVlXGBmp3uyXsJm0tQ292rjrDer64cCpk+jZF7S09uma4eH3nKO1qcDttrCYtb0NvP646g3r0OHAqY3qwe/eHw=="
+},
+{
+"id": "q41",
+"c": 8,
+"q": "مقدار `for` در تگ `label` باید با کدام ویژگی فیلد `input` یکی باشد؟",
+"k": "",
+"m": 0,
+"o": [
+"`name`",
+"`id`",
+"`value`",
+"`type`"
+],
+"h": "1q2jbqqxe2o",
+"e": "qZzpzxe1mfXUoMa1hevJGanZ7bmwmLS3DQUeDh9NE6GxURFdVQjv4RH3zKHltqHp0RmpwO25s7tN6YW9ybvr9YCgkVGoterk7unpgkWg0LWKE6G4qcjslrGzTeiovvSD7aHp0eD3qZsf"
+},
+{
+"id": "q42",
+"c": 8,
+"q": "کدام `type` برای ورودی رمز عبور (نمایش نقطه‌چین) به کار می‌رود؟",
+"k": "",
+"m": 1,
+"o": [
+"type=\"text-hidden\"",
+"type=\"secret\"",
+"type=\"password\"",
+"type=\"hidden\""
+],
+"h": "f1z8ynoj0g",
+"e": "EURTG0QaXl8BGEG0pevJ4Pmpm+nkF7WA9cJYuOv0saCOqPbWsuTt6+qhvP5BtKvrzOHWqLISsbK2vc/l9LnC9LSglqnqFFIAXglVSAsYQbSs6PTg9amb6eQXt5j1wqHktKnr3+D6Ue20sJC0tPXUoMe2oROgnqnC7JhG"
+},
+{
+"id": "q43",
+"c": 8,
+"q": "اتریبیوت `required` روی یک `input` چه می‌کند؟",
+"k": "",
+"m": 0,
+"o": [
+"مقدار پیش‌فرض فیلد را پاک می‌کند",
+"فیلد را فقط‌خواندنی می‌کند",
+"فیلد را مخفی می‌کند",
+"پر کردن آن فیلد را برای ارسال فرم اجباری می‌کند"
+],
+"h": "1v80r5fy7s8",
+"e": "qZzrzxcNQ0gUDQgfSFcYGanb7JRI7uXor73SuuEN6vni/aiw68cXtI/11Fi46/WHobGp3uy/SO7s6Zy8/UG1iuvJ4cKpk+rsF7S39OCj7Y+tv6CNqPnsnEY="
+},
+{
+"id": "q44",
+"c": 8,
+"q": "کدام ترکیب یک لیست کشویی می‌سازد؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003cinput type=\"select\">\u003coption>A\u003c/option>\u003c/input>",
+"\u003cselect>\u003coption>A\u003c/option>\u003c/select>",
+"\u003cdropdown>\u003citem>A\u003c/item>\u003c/dropdown>",
+"\u003clist>\u003coption>A\u003c/option>\u003c/list>"
+],
+"h": "3v1wdcjv1a",
+"e": "EUdRBFIORU1Foea0qOvJ4daosxSysbS39cpYAQJdRxFWHxEU7ezs4emevdJBt4TrzOD5qrjv5Be0tPbpmuHh9YCgnqnD7JtG"
+},
+{
+"id": "q45",
+"c": 8,
+"q": "برای دریافت متن چندخطی (مثل متن پیام) کدام تگ مناسب است؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003ctextarea>",
+"\u003ctextfield>",
+"\u003cmultiline>",
+"\u003cinput type=\"text\">"
+],
+"h": "ny2fy58de7",
+"e": "EUBQEEMMQ0gEGEG0qOvS4PdR7rOxsbWe9cug1rahE6G8qv3WteTtwuqhvcm5wvWoWFkYH0RAHBcZSF0ARUMZSEsMGxFR7bSxtbWGDb70u8QN69bhxl8="
+},
+{
+"id": "q46",
+"c": 8,
+"q": "کدام `type` تقویم انتخاب تاریخ مرورگر را نمایش می‌دهد؟",
+"k": "",
+"m": 1,
+"o": [
+"type=\"date\"",
+"type=\"time\"",
+"type=\"day\"",
+"type=\"calendar\""
+],
+"h": "1gvm74e90nv",
+"e": "EVBXHFINEfXPoeO0pej04PRR7JGxsbWb9cugxrWFE6CTqdbsh7O7tZ8Nvcm5yg3q/uHFqZPv7he0tPbpmuHh9Zyhvqne7K1IVxlYQAAYQbSs6vrhxlHshbCQtYj1z1i53PWUVg=="
+},
+{
+"id": "q47",
+"c": 9,
+"q": "کدام تگ یک بخش باز و بسته‌شونده (آکاردئون) می‌سازد که عنوانش با `summary` مشخص می‌شود؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003cdetails>",
+"\u003cfieldset>",
+"\u003caccordion>",
+"\u003cdialog>"
+],
+"h": "1ysano4eh6f",
+"e": "EVBSHFYEXV4FWLjq9LagiKnW7bBIVx5EQAgZExRNE6CRqd7tv7GxTXtMExkyDl9aCE1RqZzvxu/ZEfXNoMa1n+rw4dmph+/C7urTremg1bSl6v7h3qizF7Gytr3P5fS53vWUoIup3ho="
+},
+{
+"id": "q48",
+"c": 9,
+"q": "کدام تگ در HTML5 منسوخ شده و نباید استفاده شود؟",
+"k": "",
+"m": 1,
+"o": [
+"\u003cmark>",
+"\u003cfont>",
+"\u003csmall>",
+"\u003ctime>"
+],
+"h": "1ud8hvkph15",
+"e": "EVJXBkMNEfTgoee1nurw4d9R7J+whLWb9f5Yudz0taKWUai8GLCQtLf1yqDGtZ/q/9vx/e+0SO7o6Ye8/kG1nOvfGanZ7J+zu7WeDb3QucoNcCtqUame4e7v1eqhvP1Bt4TryeHeXw=="
+},
+{
+"id": "q49",
+"c": 10,
+"q": "این کد چند نقطه‌ی لیست (bullet) در مرورگر نمایش می‌دهد؟",
+"k": "\u003cul>\n  \u003cli>Apple\u003c/li>\n  \u003cli>Banana\u003c/li>\n  \u003cli>Cherry\u003c/li>\n\u003c/ul>",
+"m": 0,
+"o": [
+"سه تا",
+"دو تا",
+"یکی",
+"هیچ‌کدام؛ شماره نمایش می‌دهد"
+],
+"h": "1eysydulbhg",
+"e": "qYfg7xcNXUQFWLnC9ZSgl6j1FOLk7cQRTRAUAU31gKG+Uaiy4Orv2uiqh/jttqETob2q/eyKsJ1N6Ki+9IPtoevL4daphuHHGQ=="
+},
+{
+"id": "q50",
+"c": 10,
+"q": "خروجی این کد در مرورگر چگونه است؟",
+"k": "\u003cp>This \u003cem>word\u003c/em> and \u003cstrong>phrase\u003c/strong> matter.\u003c/p>",
+"m": 0,
+"o": [
+"«word» کج (تأکید) و «phrase» پررنگ نمایش داده می‌شود",
+"متن ساده بدون هیچ تغییری",
+"هر دو پررنگ",
+"هر دو کج"
+],
+"h": "9tmtwd8da6",
+"e": "EVBdCBe0tPXPoedN9YKgnlGrnOjEF0Xph73bu8T2v6CWWFHsuEhXHkVfChYGDQ3qxuHAqYTp7u3CEfTjoNW1iur+Gaj07ryKt+Hpgrz/ucID"
+}
+];
+const LETTERS = ["الف", "ب", "ج", "د"];
+
+/* ====== ابزارها ====== */
+const $ = (s, r = document) => r.querySelector(s);
+const fa = (n, o) => Number(n).toLocaleString("fa-IR", o);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const inl = (s) => esc(s).replace(/`([^`]+)`/g, '<code dir="ltr">$1</code>');
+const H = (s) => {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0, c; i < s.length; i++) {
+    c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+};
+const isRight = (q, text) => H(q.id + "|" + text + "|" + SALT) === q.h;
+const unlock = (q) => {                       // رمزگشایی توضیح (فقط بعد از پایان آزمون)
+  try {
+    const raw = atob(q.e), key = q.id + SALT, bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+    return new TextDecoder().decode(bytes);
+  } catch { return ""; }
+};
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clock = (sec) => { sec = Math.max(0, Math.floor(sec)); return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0"); };
+const app = $("#app");
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+/* ====== وضعیت (در همین تب ذخیره می‌شود تا با رفرش پاک نشود) ====== */
+const KEY = "html-exam-v1";
+let S = null;
+try { S = JSON.parse(sessionStorage.getItem(KEY)); } catch { S = null; }
+const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ignore */ } };
+let tickId = null;
+
+/* ====== صفحه‌ی شروع ====== */
+function showStart() {
+  clearInterval(tickId);
+  document.body.classList.remove("exam-on");
+  app.innerHTML = `
+  <div class="wrap"><div class="card hero">
+    <div class="logo">&lt;/&gt;</div>
+    <h1>آزمون جامع HTML</h1>
+    <p class="muted">بر اساس جزوه‌ی «راهنمای جامع تگ‌های HTML»</p>
+    <div class="facts">
+      <div>${fa(DATA.length)}<small>سؤال چهارگزینه‌ای</small></div>
+      <div>${fa(EXAM_MIN)} دقیقه<small>مدت آزمون</small></div>
+      <div>${fa(MAX_SCORE)}<small>نمره‌ی کل</small></div>
+      <div>${fa(MAX_SCORE / DATA.length, { maximumFractionDigits: 2 })}<small>نمره‌ی هر سؤال</small></div>
+    </div>
+    <ul class="rules">
+      <li>سؤال‌ها و گزینه‌ها برای هر شرکت‌کننده به‌صورت تصادفی چیده می‌شوند.</li>
+      <li>می‌توانید بین سؤال‌ها جابه‌جا شوید، جواب را عوض کنید یا سؤال را برای مرور علامت بزنید.</li>
+      <li>نمره‌ی منفی ندارد؛ بی‌پاسخ گذاشتن سؤال فقط نمره‌ی آن را نمی‌دهد.</li>
+      <li>در پایان، نمره از ${fa(MAX_SCORE)} و فهرست سؤال‌هایی که غلط زده‌اید (همراه گزینه‌ی انتخابی و پاسخ درست) نمایش داده می‌شود.</li>
+      <li><b>باز کردن ابزار توسعه‌دهنده (F12 / Inspect)، کلیک راست و کپی‌کردن ممنوع است؛ ${fa(MAX_STRIKES)} بار شناسایی = پایان خودکار آزمون.</b></li>
+    </ul>
+    <div class="field"><label for="nm"><b>نام و نام خانوادگی</b></label>
+      <input id="nm" type="text" maxlength="40" autocomplete="off" placeholder="مثلاً: سارا احمدی"><div class="err" id="nerr"></div></div>
+    <button class="btn" id="go" style="margin-top:8px;font-size:1.05rem;padding:12px 40px">شروع آزمون ◀</button>
+  </div></div>`;
+  const go = () => {
+    const name = $("#nm").value.trim();
+    if (name.length < 3) { $("#nerr").textContent = "لطفاً نام کامل خود را بنویسید."; return; }
+    startExam(name);
+  };
+  $("#go").onclick = go;
+  $("#nm").onkeydown = (e) => { if (e.key === "Enter") go(); };
+}
+
+function startExam(name) {
+  S = { name, startTs: Date.now(), order: shuffle(DATA.map((_, i) => i)), oo: {}, answers: {}, flags: {}, cur: 0, strikes: 0, tabs: 0, finished: false, reason: "" };
+  DATA.forEach((q) => { S.oo[q.id] = shuffle([0, 1, 2, 3]); });
+  save(); showExam();
+}
+
+/* ====== صفحه‌ی آزمون ====== */
+const Q = (i) => DATA[S.order[i]];
+const shown = (q) => S.oo[q.id].map((i) => q.o[i]);
+const answered = () => Object.keys(S.answers).length;
+
+function showExam() {
+  document.body.classList.add("exam-on");
+  app.innerHTML = `
+  <div class="wrap">
+    <div class="card bar">
+      <div><b id="who"></b><div class="muted" style="font-size:.8rem">آزمون جامع HTML</div></div>
+      <div class="timer" id="timer">--:--</div>
+      <div class="muted" id="cnt"></div>
+      <button class="btn danger" id="fin">پایان آزمون</button>
+    </div>
+    <div class="progress"><i id="pg"></i></div>
+    <div class="layout"><main class="card" id="qcard"></main><aside class="card map" id="map"></aside></div>
+  </div>`;
+  $("#who").textContent = S.name;
+  $("#fin").onclick = askFinish;
+  $("#qcard").onclick = onCardClick;
+  $("#map").onclick = (e) => { const b = e.target.closest("button[data-go]"); if (b) go(+b.dataset.go); };
+  renderQ(); renderMap(); tick();
+  clearInterval(tickId); tickId = setInterval(tick, 1000);
+}
+
+function tick() {
+  if (!S || S.finished) return;
+  const left = EXAM_MIN * 60 - (Date.now() - S.startTs) / 1000;
+  const t = $("#timer"); if (t) { t.textContent = clock(left); t.classList.toggle("low", left < 300); }
+  if (left <= 0) finish("time");
+}
+
+function renderQ() {
+  const q = Q(S.cur), opts = shown(q), chosen = S.answers[q.id];
+  $("#qcard").innerHTML = `
+    <div class="qmeta"><span class="chip">سؤال ${fa(S.cur + 1)} از ${fa(DATA.length)}</span><span class="chip cat">${esc(CATS[q.c])}</span>
+      <span class="chip pts">${fa(MAX_SCORE / DATA.length, { maximumFractionDigits: 2 })} نمره</span></div>
+    <h2 class="qtext">${inl(q.q)}</h2>
+    ${q.k ? `<pre class="code" dir="ltr"></pre>` : ""}
+    <div class="opts">${opts.map((t, i) => `
+      <button class="opt${q.m ? " mono" : ""}${chosen === t ? " sel" : ""}" data-pick="${i}" role="radio" aria-checked="${chosen === t}">
+        <span class="ltr">${LETTERS[i]}</span><span class="otxt" dir="auto">${q.m ? esc(t) : inl(t)}</span></button>`).join("")}</div>
+    <div class="nav">
+      <button class="btn ghost" data-act="prev" ${S.cur === 0 ? "disabled" : ""}>▶ قبلی</button>
+      <button class="btn ghost" data-act="flag">${S.flags[q.id] ? "★ برداشتن علامت" : "☆ علامت‌گذاری برای مرور"}</button>
+      <button class="btn" data-act="next" ${S.cur === DATA.length - 1 ? "disabled" : ""}>بعدی ◀</button>
+    </div>`;
+  if (q.k) $("#qcard pre.code").textContent = q.k;
+  const n = answered();
+  $("#cnt").textContent = `پاسخ‌داده‌شده: ${fa(n)} از ${fa(DATA.length)}`;
+  $("#pg").style.width = (n / DATA.length * 100) + "%";
+}
+
+function renderMap() {
+  $("#map").innerHTML = `<h3>نقشه‌ی سؤال‌ها</h3><div class="grid">${S.order.map((qi, i) => {
+    const id = DATA[qi].id;
+    return `<button data-go="${i}" class="${S.answers[id] !== undefined ? "done " : ""}${S.flags[id] ? "flag " : ""}${i === S.cur ? "cur" : ""}">${fa(i + 1)}</button>`;
+  }).join("")}</div>
+  <div class="legend"><span><i style="background:#e0e7ff"></i>پاسخ‌داده</span><span><i style="background:#f59e0b"></i>علامت‌دار</span><span><i style="background:#fff;border:1px solid #cbd5e1"></i>بی‌پاسخ</span></div>
+  <p class="muted" style="font-size:.75rem;margin-top:10px">میان‌بر: کلیدهای ۱ تا ۴ برای انتخاب گزینه، فلش‌ها برای جابه‌جایی.</p>`;
+}
+
+function go(i) { if (i < 0 || i >= DATA.length) return; S.cur = i; save(); renderQ(); renderMap(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+function pick(i) {
+  const q = Q(S.cur); S.answers[q.id] = shown(q)[i]; save(); renderQ(); renderMap();
+}
+function onCardClick(e) {
+  const o = e.target.closest("[data-pick]"); if (o) return pick(+o.dataset.pick);
+  const a = e.target.closest("[data-act]"); if (!a) return;
+  if (a.dataset.act === "prev") go(S.cur - 1);
+  else if (a.dataset.act === "next") go(S.cur + 1);
+  else { const q = Q(S.cur); if (S.flags[q.id]) delete S.flags[q.id]; else S.flags[q.id] = 1; save(); renderQ(); renderMap(); }
+}
+
+function askFinish() {
+  const un = DATA.length - answered(), fl = Object.keys(S.flags).length;
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="box"><h3>پایان آزمون؟</h3>
+    <p>${fa(answered())} سؤال پاسخ داده‌اید.${un ? `<br><b style="color:var(--bad)">${fa(un)} سؤال بی‌پاسخ است.</b>` : ""}${fl ? `<br>${fa(fl)} سؤال علامت‌دار دارید.` : ""}</p>
+    <p class="muted" style="font-size:.85rem;margin-top:6px">پس از ثبت نهایی، امکان تغییر پاسخ‌ها وجود ندارد.</p>
+    <div class="row"><button class="btn ghost" data-m="no">ادامه‌ی آزمون</button><button class="btn danger" data-m="yes">ثبت نهایی</button></div></div>`;
+  m.onclick = (e) => { const b = e.target.closest("[data-m]"); if (!b) return; m.remove(); if (b.dataset.m === "yes") finish("user"); };
+  document.body.append(m);
+}
+
+function finish(reason) {
+  if (!S || S.finished) return;
+  document.querySelectorAll(".modal").forEach((m) => m.remove());
+  S.finished = true; S.endTs = Date.now(); S.reason = reason; save();
+  clearInterval(tickId); showResult();
+  if (reason === "time") toast("زمان آزمون تمام شد و پاسخ‌ها ثبت شد.");
+  if (reason === "cheat") toast("آزمون به‌دلیل باز کردن ابزار توسعه‌دهنده پایان یافت.");
+}
+
+/* ====== نتیجه و کارنامه ====== */
+function evaluate() {
+  return S.order.map((qi, n) => {
+    const q = DATA[qi], opts = shown(q), chosen = S.answers[q.id] ?? null;
+    const correct = opts.find((t) => isRight(q, t));
+    return { n: n + 1, q, opts, chosen, correct, ok: chosen !== null && chosen === correct, skip: chosen === null };
+  });
+}
+
+function showResult() {
+  document.body.classList.remove("exam-on");
+  const R = evaluate(), N = R.length;
+  const good = R.filter((r) => r.ok).length, skipped = R.filter((r) => r.skip).length, bad = N - good - skipped;
+  const score = Math.round(good * MAX_SCORE / N * 100) / 100;
+  const pct = score / MAX_SCORE * 100;
+  const color = score >= 17 ? "#16a34a" : score >= 14 ? "#0ea5e9" : score >= PASS_SCORE ? "#f59e0b" : "#dc2626";
+  const verdict = score >= 17 ? "عالی! 👏" : score >= 14 ? "خیلی خوب" : score >= PASS_SCORE ? "قبول" : "مردود؛ نیاز به مطالعه‌ی بیشتر";
+  const spent = ((S.endTs || Date.now()) - S.startTs) / 1000;
+  const reasonTxt = { user: "ثبت نهایی توسط شرکت‌کننده", time: "پایان زمان آزمون", cheat: "پایان خودکار به‌دلیل باز کردن ابزار توسعه‌دهنده" }[S.reason] || "";
+  const wrongList = R.filter((r) => !r.ok);
+  const catRows = CATS.map((c, ci) => {
+    const rs = R.filter((r) => r.q.c === ci), g = rs.filter((r) => r.ok).length;
+    return rs.length ? `<div><span>${esc(c)}</span><span class="b"><i style="width:${g / rs.length * 100}%"></i></span><span>${fa(g)}/${fa(rs.length)}</span></div>` : "";
+  }).join("");
+
+  app.innerHTML = `
+  <div class="wrap"><div class="card">
+    <div class="res-top">
+      <div class="ring" style="--p:${pct};--c:${color}"><div><b>${fa(score, { maximumFractionDigits: 2 })}</b><small>از ${fa(MAX_SCORE)}</small></div></div>
+      <div><div class="muted">کارنامه‌ی آزمون جامع HTML</div>
+        <div class="verdict" style="color:${color}">${verdict}</div>
+        <div><b id="rn"></b> — ${new Date().toLocaleDateString("fa-IR", { day: "numeric", month: "long", year: "numeric" })}</div>
+        <div class="muted" style="font-size:.85rem">${reasonTxt}</div>
+        <div class="stats">
+          <div class="g"><b>${fa(good)}</b><span>پاسخ درست</span></div>
+          <div class="r"><b>${fa(bad)}</b><span>پاسخ غلط</span></div>
+          <div class="y"><b>${fa(skipped)}</b><span>بی‌پاسخ</span></div>
+          <div><b>${fa(Math.round(spent / 60))}</b><span>دقیقه زمان</span></div>
+          <div><b>${fa(S.strikes)}</b><span>هشدار DevTools</span></div>
+          <div><b>${fa(S.tabs)}</b><span>خروج از صفحه</span></div>
+        </div></div>
+    </div>
+
+    <h2 class="sec">گزینه‌هایی که اشتباه زدید</h2>
+    ${wrongList.length ? `<div class="wchips">${wrongList.map((r) => r.skip
+        ? `<a class="s" href="#r${r.n}">سؤال ${fa(r.n)} — بدون پاسخ</a>`
+        : `<a class="w" href="#r${r.n}">سؤال ${fa(r.n)} — گزینه‌ی «${LETTERS[r.opts.indexOf(r.chosen)]}» غلط بود</a>`).join("")}</div>`
+      : `<div class="flagbox" style="background:var(--okbg);color:#14532d">هیچ پاسخ غلطی ندارید؛ آفرین!</div>`}
+
+    <h2 class="sec">عملکرد در هر موضوع</h2><div class="cats">${catRows}</div>
+
+    <h2 class="sec">مرور پاسخ‌ها</h2>
+    <div class="tabs noprint"><button data-f="wrong" class="on">فقط اشتباه‌ها و بی‌پاسخ‌ها (${fa(wrongList.length)})</button><button data-f="all">همه‌ی سؤال‌ها (${fa(N)})</button></div>
+    <div id="rev"></div>
+    <div class="nav noprint" style="margin-top:24px"><button class="btn ghost" id="pr">🖨 چاپ کارنامه</button><button class="btn" id="again">آزمون مجدد (چیدمان جدید)</button></div>
+  </div></div>`;
+  $("#rn").textContent = S.name;
+
+  const draw = (f) => {
+    const list = f === "all" ? R : wrongList;
+    $("#rev").innerHTML = list.map((r) => {
+      const cls = r.ok ? "ok" : r.skip ? "skip" : "bad";
+      const tag = r.ok ? '<span class="chip" style="background:var(--okbg);color:var(--ok)">درست</span>' : r.skip ? '<span class="chip" style="background:#f1f5f9;color:var(--muted)">بدون پاسخ</span>' : '<span class="chip" style="background:var(--badbg);color:var(--bad)">غلط</span>';
+      return `<div class="rev ${cls}" id="r${r.n}">
+        <div class="qmeta"><span class="chip">سؤال ${fa(r.n)}</span><span class="chip cat">${esc(CATS[r.q.c])}</span>${tag}</div>
+        <h4>${inl(r.q.q)}</h4>${r.q.k ? `<pre class="code" dir="ltr" data-code="${r.q.id}"></pre>` : ""}
+        ${r.opts.map((t, i) => {
+          const isCorrect = t === r.correct, isChosen = t === r.chosen;
+          const c = isCorrect ? " right" : isChosen ? " wrong" : "";
+          const lab = isCorrect ? (isChosen ? "<em>انتخاب شما و پاسخ درست ✔</em>" : "<em>پاسخ درست ✔</em>") : isChosen ? "<em>انتخاب شما ✘</em>" : "";
+          return `<div class="ro${c}${r.q.m ? " mono" : ""}"><span class="ltr">${LETTERS[i]}</span><span class="otxt" dir="auto">${r.q.m ? esc(t) : inl(t)}</span>${lab}</div>`;
+        }).join("")}
+        <div class="why"><b>توضیح:</b> ${inl(unlock(r.q))}</div></div>`;
+    }).join("") || '<p class="muted">موردی برای نمایش نیست.</p>';
+    list.forEach((r) => { if (r.q.k) { const p = $(`[data-code="${r.q.id}"]`); if (p) p.textContent = r.q.k; } });
+  };
+  draw("wrong");
+  document.querySelector(".tabs").onclick = (e) => {
+    const b = e.target.closest("button[data-f]"); if (!b) return;
+    document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b)); draw(b.dataset.f);
+  };
+  $("#pr").onclick = () => window.print();
+  $("#again").onclick = () => { try { sessionStorage.removeItem(KEY); } catch { /* ignore */ } S = null; showStart(); window.scrollTo(0, 0); };
+  window.scrollTo(0, 0);
+}
+
+/* ====== میان‌بر کیبورد ====== */
+document.addEventListener("keydown", (e) => {
+  if (!S || S.finished || !$("#qcard") || document.querySelector(".modal")) return;
+  const m = /^Digit([1-4])$/.exec(e.code);
+  if (m && !e.ctrlKey && !e.metaKey && !e.altKey) pick(+m[1] - 1);
+  else if (e.code === "ArrowLeft") go(S.cur + 1);      // در راست‌به‌چپ، فلش چپ = بعدی
+  else if (e.code === "ArrowRight") go(S.cur - 1);
+});
+
+/* ====== هشدار هنگام ترک صفحه و ثبت خروج از تب ====== */
+window.addEventListener("beforeunload", (e) => { if (S && !S.finished) { e.preventDefault(); e.returnValue = ""; } });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && S && !S.finished && $("#qcard")) { S.tabs++; save(); }
+  else if (!document.hidden && S && !S.finished && $("#qcard")) toast("خروج از صفحه‌ی آزمون ثبت شد (" + fa(S.tabs) + " بار).");
+});
+
+/* ====== محافظ ضد Inspect و کپی ====== */
+(function guard() {
+  const stop = (e) => { e.preventDefault(); e.stopPropagation(); return false; };
+  const inField = (t) => t && t.tagName === "INPUT";
+  document.addEventListener("contextmenu", stop, true);
+  ["copy", "cut", "dragstart", "selectstart"].forEach((t) => document.addEventListener(t, (e) => { if (!inField(e.target)) stop(e); }, true));
+  document.addEventListener("keydown", (e) => {
+    const c = e.ctrlKey || e.metaKey, code = e.code;
+    const dev = code === "F12" ||
+      (c && e.shiftKey && ["KeyI", "KeyJ", "KeyC", "KeyK", "KeyE", "KeyM"].includes(code)) ||
+      (e.metaKey && e.altKey && ["KeyI", "KeyJ", "KeyC", "KeyU"].includes(code)) ||
+      (c && ["KeyU", "KeyS"].includes(code)) ||
+      (c && code === "KeyP" && S && !S.finished);
+    if (dev) { stop(e); toast("این میان‌بر در آزمون غیرفعال است."); }
+  }, true);
+
+  let open = false;
+  const probe = new Image();
+  Object.defineProperty(probe, "id", { get() { open = true; return ""; } });
+
+  const mark = (isOpen) => {
+    const was = guard.on; guard.on = isOpen;
+    $("#shield").hidden = !isOpen;
+    if (isOpen && !was && S && !S.finished && $("#qcard")) {
+      S.strikes++; save();
+      if (S.strikes >= MAX_STRIKES) finish("cheat");
+    }
+  };
+
+  setInterval(() => {
+    let hit = false;
+    const t0 = performance.now();
+    debugger;                                        // با باز بودن DevTools اینجا متوقف می‌شود
+    if (performance.now() - t0 > 100) hit = true;
+    open = false; console.log(probe); console.clear();   // DevTools هنگام نمایش لاگ، getter را صدا می‌زند
+    if (open) hit = true;
+    mark(hit);
+  }, 1000);
+})();
+
+/* ====== شروع ====== */
+if (S && S.finished) showResult();
+else if (S) showExam();
+else showStart();
+})();
+</script>
+</body>
+</html>
